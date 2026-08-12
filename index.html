@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A feature-rich client-side notes management application.">
+  <title>NoteSpace | Notes Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div>
+          <h1>NoteSpace</h1>
+          <span>Personal workspace</span>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <div class="avatar" id="profileAvatar">A</div>
+        <div>
+          <strong id="profileName">Aarya</strong>
+          <span>My notes</span>
+        </div>
+        <button class="icon-btn" id="editProfileBtn" title="Edit profile">✎</button>
+      </div>
+
+      <nav class="nav-menu" aria-label="Note filters">
+        <button class="nav-item active" data-view="all">
+          <span>▦</span><span>All Notes</span><b id="allCount">0</b>
+        </button>
+        <button class="nav-item" data-view="pinned">
+          <span>📌</span><span>Pinned</span><b id="pinnedCount">0</b>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <span>★</span><span>Favorites</span><b id="favoriteCount">0</b>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-label">
+          <span>Categories</span>
+          <button class="tiny-btn" id="addCategoryBtn" title="Add category">+</button>
+        </div>
+        <div id="categoryList" class="category-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" id="themeBtn">
+          <span id="themeIcon">☾</span><span>Toggle theme</span>
+        </button>
+        <button class="nav-item danger-text" id="clearAllBtn">
+          <span>⌫</span><span>Clear all notes</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h2 id="pageTitle">All Notes</h2>
+        </div>
+        <button class="primary-btn" id="addNoteBtn">＋ New Note</button>
+      </header>
+
+      <section class="stats-grid" aria-label="Note statistics">
+        <div class="stat-card">
+          <span>Total notes</span>
+          <strong id="statTotal">0</strong>
+          <small>Across your workspace</small>
+        </div>
+        <div class="stat-card">
+          <span>Pinned</span>
+          <strong id="statPinned">0</strong>
+          <small>Quick access notes</small>
+        </div>
+        <div class="stat-card">
+          <span>Favorites</span>
+          <strong id="statFavorites">0</strong>
+          <small>Your important notes</small>
+        </div>
+        <div class="stat-card">
+          <span>Categories</span>
+          <strong id="statCategories">0</strong>
+          <small>Ways to organize</small>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Search title, content or tags..." aria-label="Search notes">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <div class="toolbar-actions">
+          <select id="sortSelect" aria-label="Sort notes">
+            <option value="updated-desc">Recently updated</option>
+            <option value="created-desc">Newest created</option>
+            <option value="created-asc">Oldest created</option>
+            <option value="title-asc">Title A–Z</option>
+          </select>
+        </div>
+      </section>
+
+      <section id="notesContainer" class="notes-grid" aria-live="polite"></section>
+
+      <section id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">✦</div>
+        <h3 id="emptyTitle">No notes yet</h3>
+        <p id="emptyMessage">Create your first note and start organizing your ideas.</p>
+        <button class="primary-btn" id="emptyActionBtn">Create a Note</button>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <div class="modal hidden" id="noteModal" aria-hidden="true">
+    <div class="modal-card large-modal">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">NOTE EDITOR</p>
+          <h3 id="modalTitle">Create a note</h3>
+        </div>
+        <button class="icon-btn close-btn" data-close="noteModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="noteForm" novalidate>
+        <input type="hidden" id="noteId">
+
+        <label for="noteTitle">Title</label>
+        <input id="noteTitle" maxlength="80" placeholder="Give your note a title">
+
+        <div class="label-row">
+          <label for="noteContent">Content</label>
+          <span id="charCount">0 / 2000</span>
+        </div>
+        <textarea id="noteContent" rows="10" maxlength="2000" placeholder="Write your thoughts..."></textarea>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="noteCategory">Category</label>
+            <select id="noteCategory"></select>
+          </div>
+          <div class="field">
+            <label for="noteTags">Tags</label>
+            <input id="noteTags" maxlength="120" placeholder="e.g. college, project, idea">
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="check-control">
+            <input type="checkbox" id="notePinned">
+            <span>📌 Pin this note</span>
+          </label>
+          <label class="check-control">
+            <input type="checkbox" id="noteFavorite">
+            <span>★ Add to favorites</span>
+          </label>
+        </div>
+
+        <p id="formError" class="form-error"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close="noteModal">Cancel</button>
+          <button type="submit" class="primary-btn">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="profileModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">PROFILE</p>
+          <h3>Personalize your workspace</h3>
+        </div>
+        <button class="icon-btn close-btn" data-close="profileModal" aria-label="Close">×</button>
+      </div>
+      <label for="profileInput">Your name</label>
+      <input id="profileInput" maxlength="30" placeholder="Enter your name">
+      <div class="modal-actions">
+        <button class="secondary-btn" data-close="profileModal">Cancel</button>
+        <button class="primary-btn" id="saveProfileBtn">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="categoryModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">ORGANIZATION</p>
+          <h3>Add a category</h3>
+        </div>
+        <button class="icon-btn close-btn" data-close="categoryModal" aria-label="Close">×</button>
+      </div>
+      <label for="categoryInput">Category name</label>
+      <input id="categoryInput" maxlength="25" placeholder="e.g. Interview Prep">
+      <p id="categoryError" class="form-error"></p>
+      <div class="modal-actions">
+        <button class="secondary-btn" data-close="categoryModal">Cancel</button>
+        <button class="primary-btn" id="saveCategoryBtn">Add Category</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
