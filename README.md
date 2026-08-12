@@ -3,8 +3,7 @@
 A feature-rich client-side notes management application built with **HTML5, CSS3, and vanilla JavaScript**. The project demonstrates CRUD operations, LocalStorage persistence, modular JavaScript, dynamic DOM rendering, filtering, sorting, and responsive UI design.
 
 ## Live Demo
-
-Add your deployed project URL here after deployment.
+https://aarya849.github.io/user-notes-management-app/
 
 ## Features
 
